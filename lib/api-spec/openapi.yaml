@@ -1,22 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Isha Hyuga AI Bot API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: chat
+    description: AI chat operations
+  - name: youtube
+    description: YouTube download operations
+  - name: image
+    description: Image generation operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +28,229 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /chat/message:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to Isha
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageRequest"
+      responses:
+        "200":
+          description: Streaming response (SSE)
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /chat/conversations:
+    get:
+      operationId: getConversations
+      tags: [chat]
+      summary: Get all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [chat]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationRequest"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /chat/conversations/{id}:
+    get:
+      operationId: getConversation
+      tags: [chat]
+      summary: Get a conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationWithMessages"
+    delete:
+      operationId: deleteConversation
+      tags: [chat]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /chat/conversations/{id}/messages:
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      summary: Send message in a conversation (SSE stream)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "200":
+          description: Streaming SSE response
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /youtube/search-music:
+    post:
+      operationId: searchMusic
+      tags: [youtube]
+      summary: Search YouTube for music
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/YoutubeSearchRequest"
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YoutubeSearchResponse"
+
+  /youtube/search-video:
+    post:
+      operationId: searchVideo
+      tags: [youtube]
+      summary: Search YouTube for videos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/YoutubeSearchRequest"
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YoutubeSearchResponse"
+
+  /youtube/video-info:
+    post:
+      operationId: getVideoInfo
+      tags: [youtube]
+      summary: Get video info and available formats
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoInfoRequest"
+      responses:
+        "200":
+          description: Video info with formats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoInfoResponse"
+
+  /youtube/download-audio:
+    post:
+      operationId: downloadAudio
+      tags: [youtube]
+      summary: Download audio from YouTube
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DownloadRequest"
+      responses:
+        "200":
+          description: Download URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadResponse"
+
+  /youtube/download-video:
+    post:
+      operationId: downloadVideo
+      tags: [youtube]
+      summary: Download video from YouTube
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DownloadRequest"
+      responses:
+        "200":
+          description: Download URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadResponse"
+
+  /image/generate:
+    post:
+      operationId: generateImage
+      tags: [image]
+      summary: Generate an image using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImageGenerateRequest"
+      responses:
+        "200":
+          description: Generated image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageGenerateResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +261,280 @@ components:
       required:
         - status
 
+    ChatMessageRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        model:
+          type: string
+          enum: [gpt-5.2, gemini-3.1-pro-preview, claude-sonnet-4-6]
+          default: gpt-5.2
+        conversationId:
+          type: integer
+      required:
+        - message
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        model:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - model
+        - createdAt
+        - updatedAt
+
+    ConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        model:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - model
+        - messages
+        - createdAt
+        - updatedAt
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant, system]
+        content:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    CreateConversationRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        model:
+          type: string
+      required:
+        - title
+
+    SendMessageRequest:
+      type: object
+      properties:
+        content:
+          type: string
+        model:
+          type: string
+          enum: [gpt-5.2, gemini-3.1-pro-preview, claude-sonnet-4-6]
+      required:
+        - content
+
+    YoutubeSearchRequest:
+      type: object
+      properties:
+        query:
+          type: string
+        page:
+          type: integer
+          default: 1
+      required:
+        - query
+
+    YoutubeSearchResult:
+      type: object
+      properties:
+        videoId:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        thumbnail:
+          type: string
+        duration:
+          type: string
+        artist:
+          type: string
+        channelName:
+          type: string
+        viewCount:
+          type: string
+        uploadDate:
+          type: string
+        description:
+          type: string
+      required:
+        - videoId
+        - title
+        - url
+        - thumbnail
+
+    YoutubeSearchResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/YoutubeSearchResult"
+        hasMore:
+          type: boolean
+        page:
+          type: integer
+      required:
+        - results
+        - hasMore
+        - page
+
+    VideoInfoRequest:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+
+    VideoFormat:
+      type: object
+      properties:
+        itag:
+          type: string
+        quality:
+          type: string
+        container:
+          type: string
+        size:
+          type: string
+        bitrate:
+          type: string
+        type:
+          type: string
+          enum: [audio, video, both]
+      required:
+        - itag
+        - quality
+        - container
+        - type
+
+    VideoInfoResponse:
+      type: object
+      properties:
+        videoId:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        thumbnail:
+          type: string
+        duration:
+          type: string
+        viewCount:
+          type: string
+        uploadDate:
+          type: string
+        description:
+          type: string
+        audioFormats:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoFormat"
+        videoFormats:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoFormat"
+      required:
+        - videoId
+        - title
+        - author
+        - thumbnail
+        - audioFormats
+        - videoFormats
+
+    DownloadRequest:
+      type: object
+      properties:
+        url:
+          type: string
+        itag:
+          type: string
+        format:
+          type: string
+          enum: [mp3, mp4, webm, ogg]
+          default: mp3
+      required:
+        - url
+
+    DownloadResponse:
+      type: object
+      properties:
+        downloadUrl:
+          type: string
+        filename:
+          type: string
+        size:
+          type: string
+      required:
+        - downloadUrl
+        - filename
+
+    ImageGenerateRequest:
+      type: object
+      properties:
+        prompt:
+          type: string
+        provider:
+          type: string
+          enum: [openai, gemini]
+          default: gemini
+        size:
+          type: string
+          enum: [256x256, 512x512, 1024x1024]
+          default: 1024x1024
+      required:
+        - prompt
+
+    ImageGenerateResponse:
+      type: object
+      properties:
+        b64_json:
+          type: string
+        mimeType:
+          type: string
+        prompt:
+          type: string
+      required:
+        - b64_json
+        - prompt

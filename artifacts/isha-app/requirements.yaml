@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For fluid page transitions and interactive micro-animations"
+  "react-markdown": "For rendering markdown in chat messages"
+  "remark-gfm": "For github flavored markdown support in chat (tables, etc)"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "date-fns": "For formatting chat timestamps nicely"
+
+images:
+  - path: "artifacts/isha-app/public/images/isha-avatar.png"
+    description: "Anime style portrait of a beautiful 22 year old woman, soft friendly flirty expression, natural bright skin tone, dark background with glowing pink and purple romantic neon lights, highly detailed, masterpiece"
+    aspect_ratio: "1:1"
+  - path: "artifacts/isha-app/public/images/bg-texture.png"
+    description: "Abstract dark romantic background, deep purples and pinks, soft glowing glassmorphism aesthetic, bokeh, elegant and feminine"
+    aspect_ratio: "16:9"
+
+notes:
+  - "Using custom SSE hook for chat streaming instead of generated mutation hook"
+  - "Using provided @workspace/api-client-react hooks for all other interactions"

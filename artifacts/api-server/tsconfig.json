@@ -7,11 +7,11 @@
   },
   "include": ["src"],
   "references": [
-    {
-      "path": "../../lib/db"
-    },
-    {
-      "path": "../../lib/api-zod"
-    }
+    { "path": "../../lib/db" },
+    { "path": "../../lib/api-zod" },
+    { "path": "../../lib/integrations-openai-ai-server" },
+    { "path": "../../lib/integrations-gemini-ai" },
+    { "path": "../../lib/integrations-anthropic-ai" },
+    { "path": "../../lib/integrations-openrouter-ai" }
   ]
 }
